@@ -10,8 +10,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       # PyPI distribution is engram-kg (the "engram" name on PyPI is an unrelated package).
-      # Until engram-kg is published, install from source instead:
-      #   pip install "engram-kg @ git+https://github.com/kasimlohar/engram.git"
       - run: pip install engram-kg
       - run: engram validate
       - run: engram attest verify

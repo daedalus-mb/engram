@@ -317,6 +317,8 @@ Prompt rules alone are not security boundaries. `engram` enforces untrusted-inpu
 
 ## Development & Contributing
 
+The project's vocabulary is defined in [GLOSSARY.md](GLOSSARY.md), and significant design decisions are recorded in [docs/adr/](docs/adr/).
+
 All unit and security regression tests mock Neo4j and run locally without Docker or API keys:
 
 ```bash

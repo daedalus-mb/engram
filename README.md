@@ -119,10 +119,21 @@ Each claim is anchored by a deterministic SHA-256 span hash in [`.claims/concept
 
 Requires **Python 3.11+**. All core validation, security gates, dreaming, Error Book, attestation, catalog export, integration hooks, and local benchmark commands ship in one package with zero third-party Python runtime dependencies (`pytest>=8.0` is an optional `dev` dependency).
 
+From source (works today):
+
 ```bash
 git clone https://github.com/kasimlohar/engram.git && cd engram
 pip install -e .
 ```
+
+From PyPI (available once 0.6.0 is published; the distribution is named `engram-kg`, while the import name and CLI stay `engram`):
+
+```bash
+pip install engram-kg
+```
+
+> [!NOTE]
+> The unrelated PyPI package named `engram` also installs an `engram` import package. Do not install both into the same environment.
 
 Or with `uv`:
 
@@ -132,6 +143,10 @@ uv sync
 ```
 
 For full platform-specific installation (Windows PowerShell, macOS/Linux, global `PATH` setup, optional `qmd`/Neo4j configuration, and troubleshooting), see [`SETUP.md`](SETUP.md).
+
+### Compatibility
+
+`engram` is Beta (0.x). The **stable contract** is the on-disk format: the Vault layout, Node frontmatter, and the `.claims/` sidecar schema (including its serialized `page` key). Any change to that contract is called out in [`CHANGELOG.md`](CHANGELOG.md) with migration steps. CLI flags, command output, and Python internals may change in any minor release before 1.0, and commands marked *(experimental)* may change the most.
 
 ---
 

@@ -1,6 +1,6 @@
 # Location, not status, makes a Node canonical
 
-A Node is a **Canonical Node** because it lives in `wiki/`. Its `status` field does not decide it. Each top-level directory allows only certain statuses: `wiki/` holds Concept, Entity, Decision and MOC Nodes with `status: stable | deprecated`; `research/` holds Research Notes with `status: draft` and is never canonical; `_archive/` holds immutable Archived Nodes with `status: archived`. Any other combination fails Validation. We chose location because the Write Gate, Egress, the Projections and humans browsing the repository can all see a path without parsing frontmatter, and a Git diff shows a Promotion as a move between directories.
+A Node is a **Canonical Node** because it lives in `wiki/`. Its `status` field does not decide it. Each top-level directory allows only certain statuses: `wiki/` holds Concept, Entity, Decision and MOC Nodes with `status: stable | deprecated`; `research/` holds Research Notes with `status: draft` and is never canonical; `_archive/` holds immutable Archived Nodes with `status: archived`. Any other combination is invalid; Validation currently enforces the `_archive/` rule. We chose location because the Write Gate, Egress, the Projections and humans browsing the repository can all see a path without parsing frontmatter, and a Git diff shows a Promotion as a move between directories.
 
 ## Considered Options
 

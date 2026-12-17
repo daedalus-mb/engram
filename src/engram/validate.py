@@ -33,6 +33,7 @@ from .metrics import count_quarantined, log_metric
 
 DEFAULT_ROOT = Path(".")
 NODE_DIRS = ("research", "wiki")
+ARCHIVE_DIR = "_archive"
 LINK_DIRS = ("research", "wiki")
 LINK_ROOT_DOCS = ("AGENTS.md", "log.md")
 STATUSES = {"draft", "stable", "deprecated", "archived"}
@@ -1204,6 +1205,27 @@ def iter_nodes(root: Path):
                     yield path
 
 
+def validate_archive(root: Path, report: Report) -> int:
+    """Require every Node under _archive/ to carry status: archived."""
+    base = root / ARCHIVE_DIR
+    if not base.is_dir():
+        return 0
+    count = 0
+    for path in sorted(base.rglob("*.md")):
+        if not path.is_file():
+            continue
+        count += 1
+        rel = relpath(path, root)
+        frontmatter = read_frontmatter(path)
+        if frontmatter is None:
+            report.error(rel, "archived Node must have readable YAML frontmatter with status: archived")
+            continue
+        status = frontmatter.get("status")
+        if status != "archived":
+            report.error(rel, f"Node in {ARCHIVE_DIR}/ must have status: archived; got {status!r}")
+    return count
+
+
 def iter_link_docs(root: Path):
     seen: set[Path] = set()
     for directory in LINK_DIRS:
@@ -1426,6 +1448,8 @@ def validate_vault(
         source_refs += page_sources
         edge_refs += page_edges
 
+    archived_count = validate_archive(resolved_root, report)
+
     link_docs = list(iter_link_docs(resolved_root))
     link_count = 0
     for path in link_docs:
@@ -1443,6 +1467,7 @@ def validate_vault(
     summary = {
         "root": str(resolved_root),
         "nodes": len(nodes),
+        "archived_nodes": archived_count,
         "link_docs": len(link_docs),
         "bundle_links": link_count,
         "typed_edges": edge_refs,

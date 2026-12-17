@@ -272,6 +272,23 @@ def _add_frontmatter_list_items(path: Path, key: str, items: list[str]) -> bool:
     return True
 
 
+def _set_frontmatter_scalar(path: Path, key: str, value: str) -> None:
+    text = path.read_text(encoding="utf-8-sig")
+    yaml_text, body = v.split_frontmatter(text)
+    if yaml_text is None:
+        raise ValueError(f"Missing frontmatter in {path}")
+    key_pattern = re.compile(rf"^{re.escape(key)}:")
+    yaml_lines = yaml_text.splitlines()
+    for idx, line in enumerate(yaml_lines):
+        if key_pattern.match(line):
+            yaml_lines[idx] = f"{key}: {value}"
+            break
+    else:
+        yaml_lines.append(f"{key}: {value}")
+    new_text = "---\n" + "\n".join(yaml_lines) + "\n---\n" + body.lstrip("\r\n")
+    path.write_text(new_text, encoding="utf-8", newline="\n")
+
+
 def apply_symmetric_edge(
     root: Path, page_a: str, page_b: str, field: str
 ) -> list[str]:
@@ -333,6 +350,7 @@ def apply_merge(
     archive_dir.mkdir(parents=True, exist_ok=True)
     archived_path = archive_dir / p_abs.name
     shutil.move(str(p_abs), str(archived_path))
+    _set_frontmatter_scalar(archived_path, "status", "archived")
 
     sidecar = v.expected_claim_sidecar(root, p_abs)
     if sidecar.is_file():

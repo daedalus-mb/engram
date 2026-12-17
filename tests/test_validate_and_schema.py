@@ -66,7 +66,7 @@ def test_broken_and_escaping_links_fail(vault_copy: Path) -> None:
     assert code == 1
     msgs = [m for _, m in report.errors]
     assert any("does not resolve" in m for m in msgs)
-    assert any("escapes the engram bundle root" in m for m in msgs)
+    assert any("escapes the engram vault root" in m for m in msgs)
 
 
 def test_source_sha256_and_claims_span_drift_fail(vault_copy: Path) -> None:
@@ -111,7 +111,7 @@ def test_orphan_and_duplicate_detection(vault_copy: Path) -> None:
     assert summary["orphans"] >= 1
     assert summary["duplicate_groups"] >= 1
     warn_msgs = [m for _, m in report.warnings]
-    assert any("orphan page" in m for m in warn_msgs)
+    assert any("orphan Node" in m for m in warn_msgs)
     assert any("duplicate candidate" in m for m in warn_msgs)
 
 
@@ -124,3 +124,48 @@ def test_agents_instruction_budget_enforced(vault_copy: Path) -> None:
     code, report, _ = v.validate_vault(vault_copy)
     assert code == 1
     assert any("instruction budget exceeded" in m for _, m in report.errors)
+
+
+ARCHIVED_NODE = (
+    "---\n"
+    "type: Entity\n"
+    "title: \"Retired Gateway\"\n"
+    "status: {status}\n"
+    "generated:\n"
+    "  by: tester\n"
+    "  at: 2026-03-05T10:00:00Z\n"
+    "stale_after: 2027-06-01\n"
+    "trust_tier: trusted\n"
+    "tenant: default\n"
+    "acl:\n"
+    "  - engram-reader\n"
+    "sources: []\n"
+    "---\n\nBody.\n"
+)
+
+
+def _archive_errors(report: v.Report) -> list[str]:
+    return [msg for path, msg in report.errors if path.startswith("_archive/")]
+
+
+def test_archived_node_must_have_archived_status(vault_copy: Path) -> None:
+    node = vault_copy / "_archive" / "retired-gateway.md"
+    node.write_text(ARCHIVED_NODE.format(status="stable"), encoding="utf-8")
+    code, report, _ = v.validate_vault(vault_copy)
+    assert code == 1
+    assert any("status: archived" in msg for msg in _archive_errors(report))
+
+
+def test_archived_node_with_archived_status_passes(vault_copy: Path) -> None:
+    node = vault_copy / "_archive" / "retired-gateway.md"
+    node.write_text(ARCHIVED_NODE.format(status="archived"), encoding="utf-8")
+    code, report, _ = v.validate_vault(vault_copy)
+    assert _archive_errors(report) == []
+    assert code == 0
+
+
+def test_archived_node_without_frontmatter_fails(vault_copy: Path) -> None:
+    (vault_copy / "_archive" / "loose.md").write_text("# no frontmatter\n", encoding="utf-8")
+    code, report, _ = v.validate_vault(vault_copy)
+    assert code == 1
+    assert _archive_errors(report)

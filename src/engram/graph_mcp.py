@@ -6,6 +6,7 @@ import json
 import sys
 from typing import Any
 
+from . import __version__
 from . import graph_query as gq
 from .neo4j_client import Neo4jClient, Neo4jError
 
@@ -27,7 +28,7 @@ TOOLS = [
     },
     {
         "name": "graph_path",
-        "description": "Shortest typed path between two bundle-relative paths in Neo4j.",
+        "description": "Shortest typed path between two vault-relative paths in Neo4j.",
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True},
         "inputSchema": {
             "type": "object",
@@ -118,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
                 result = {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "engram-graph", "version": "0.5.0"},
+                    "serverInfo": {"name": "engram-graph", "version": __version__},
                 }
             elif method == "notifications/initialized":
                 continue

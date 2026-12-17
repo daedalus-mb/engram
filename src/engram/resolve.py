@@ -272,6 +272,23 @@ def _add_frontmatter_list_items(path: Path, key: str, items: list[str]) -> bool:
     return True
 
 
+def _set_frontmatter_scalar(path: Path, key: str, value: str) -> None:
+    text = path.read_text(encoding="utf-8-sig")
+    yaml_text, body = v.split_frontmatter(text)
+    if yaml_text is None:
+        raise ValueError(f"Missing frontmatter in {path}")
+    key_pattern = re.compile(rf"^{re.escape(key)}:")
+    yaml_lines = yaml_text.splitlines()
+    for idx, line in enumerate(yaml_lines):
+        if key_pattern.match(line):
+            yaml_lines[idx] = f"{key}: {value}"
+            break
+    else:
+        yaml_lines.append(f"{key}: {value}")
+    new_text = "---\n" + "\n".join(yaml_lines) + "\n---\n" + body.lstrip("\r\n")
+    path.write_text(new_text, encoding="utf-8", newline="\n")
+
+
 def apply_symmetric_edge(
     root: Path, page_a: str, page_b: str, field: str
 ) -> list[str]:
@@ -298,14 +315,14 @@ def apply_merge(
     p_can, err_c = v.resolve_bundle_path(root, canonical)
     p_abs, err_a = v.resolve_bundle_path(root, absorbed)
     if err_c or p_can is None or not p_can.is_file():
-        raise ValueError(f"Invalid canonical page: {canonical}")
+        raise ValueError(f"Invalid canonical Node: {canonical}")
     if err_a or p_abs is None or not p_abs.is_file():
-        raise ValueError(f"Invalid absorbed page: {absorbed}")
+        raise ValueError(f"Invalid absorbed Node: {absorbed}")
 
     norm_can = f"/{v.relpath(p_can, root)}"
     norm_abs = f"/{v.relpath(p_abs, root)}"
     if norm_can == norm_abs:
-        raise ValueError("Cannot merge a page with itself")
+        raise ValueError("Cannot absorb a Node into itself")
 
     abs_fm = v.read_frontmatter(p_abs) or {}
     absorbed_names = []
@@ -333,6 +350,7 @@ def apply_merge(
     archive_dir.mkdir(parents=True, exist_ok=True)
     archived_path = archive_dir / p_abs.name
     shutil.move(str(p_abs), str(archived_path))
+    _set_frontmatter_scalar(archived_path, "status", "archived")
 
     sidecar = v.expected_claim_sidecar(root, p_abs)
     if sidecar.is_file():
@@ -363,7 +381,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     p_diff.add_argument("page_a")
     p_diff.add_argument("page_b")
 
-    p_merge = sub.add_parser("apply-merge", help="Merge absorbed page into canonical page")
+    p_merge = sub.add_parser("apply-merge", help="Absorb one Node into a surviving Canonical Node and archive it")
     p_merge.add_argument("canonical")
     p_merge.add_argument("absorbed")
 

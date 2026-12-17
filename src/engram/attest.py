@@ -35,7 +35,7 @@ def _validate_resource_and_links(
     elif attester_resource.startswith("/"):
         res_path, err = v.resolve_bundle_path(root, attester_resource)
         if err or res_path is None or not res_path.exists():
-            errors.append(f"attester.resource does not exist in bundle: {attester_resource}")
+            errors.append(f"attester.resource does not exist in vault: {attester_resource}")
 
     if not linked_nodes:
         errors.append("linked_nodes must include at least one canonical node path")

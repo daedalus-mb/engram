@@ -34,4 +34,5 @@ engram bench --root examples/demo-vault --baseline grep --dry-run
 - **Zero mandatory runtime deps:** Keep `src/engram/` compatible with Python 3.11+ standard library so core security gates and validators remain portable across Windows, macOS, and Linux.
 - **Cross-platform paths:** Always use `pathlib.Path` and UTF-8 / LF handling rather than shell-specific scripts.
 - **No personal artifacts:** Never commit personal notes, absolute local filesystem paths, `.sqlite` files, `.neo4j/` volumes, or real credentials.
+- **Domain language:** Use the terms defined in [`GLOSSARY.md`](GLOSSARY.md) in docs, help text, and docstrings. Record decisions that are hard to reverse in [`docs/adr/`](docs/adr/).
 - **Schema changes:** If you edit `templates/schema/engram.yaml`, regenerate `engram.schema.json` and `engram.shacl.ttl` with `engram compile-schema` and sync `examples/demo-vault/schema/`.

@@ -53,6 +53,8 @@ uv sync
 
 ### Option B: Using `python -m venv` + `pip`
 
+These steps install from a source checkout, which works today. Once 0.6.0 is published to PyPI you can instead run `pip install engram-kg` (the distribution name; the import name and CLI stay `engram`). Do not install the unrelated PyPI package named `engram`.
+
 - **macOS / Linux (`bash`/`zsh`):**
 
   ```bash

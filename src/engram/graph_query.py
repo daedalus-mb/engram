@@ -547,7 +547,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     sub = parser.add_subparsers(dest="query_command", required=True)
 
     p_exp = sub.add_parser("expand", help="Bounded multi-hop neighborhood traversal")
-    p_exp.add_argument("path", help="Bundle-relative path of starting Document")
+    p_exp.add_argument("path", help="Vault-relative path of the starting Node")
     p_exp.add_argument("--edges", default="", help="Comma-separated edge types or ALL")
     p_exp.add_argument("--hops", type=int, default=2, help="Max hops (1..3)")
     p_exp.add_argument("--limit", type=int, default=25, help="Max results (1..100)")

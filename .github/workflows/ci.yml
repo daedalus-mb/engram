@@ -10,25 +10,26 @@ permissions:
   contents: read
 
 jobs:
-  test-and-validate:
-    name: Test suite, demo vault validation, secrets & links
+  test:
+    name: Tests and demo vault (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Set up Python 3.12
+      - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
 
+      # Non-editable install so tests run against the packaged layout
+      # (templates/ and integrations/ resolved from package data).
       - name: Install package and pytest
-        run: python -m pip install -e . pytest
+        run: python -m pip install . pytest
 
       - name: Run automated test suite
         run: pytest
@@ -41,6 +42,38 @@ jobs:
           engram export-catalog --root examples/demo-vault --dry-run
           engram bench --root examples/demo-vault --baseline grep --dry-run
 
+  build:
+    name: Build sdist and wheel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build distributions
+        run: |
+          python -m pip install build
+          python -m build
+
+      - name: Check packaged templates and integrations
+        run: python .github/scripts/check_dist.py dist
+
+  repo-checks:
+    name: Secrets, links, and Markdown lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Scan repository history for leaked secrets
         uses: gitleaks/gitleaks-action@v2
         env:
@@ -49,7 +82,7 @@ jobs:
       - name: Check root Markdown links with lychee
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --root-dir . "README.md" "SETUP.md" "CONTRIBUTING.md" "SECURITY.md" "CHANGELOG.md"
+          args: --offline --root-dir . "README.md" "SETUP.md" "CONTRIBUTING.md" "SECURITY.md" "CHANGELOG.md" "GLOSSARY.md" "docs/adr/*.md"
           fail: true
 
       - name: Check demo vault Markdown links with lychee
@@ -67,6 +100,8 @@ jobs:
             CONTRIBUTING.md
             SECURITY.md
             CHANGELOG.md
+            GLOSSARY.md
+            docs/adr/*.md
             examples/demo-vault/wiki/**/*.md
             examples/demo-vault/research/**/*.md
             examples/demo-vault/AGENTS.md

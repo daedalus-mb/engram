@@ -70,7 +70,7 @@ engram egress           code-enforced tenant/ACL RBAC, read-time nonces,
 
 <p align="center">
   <img src="assets/obsidian-graph.png" alt="Obsidian graph view of examples/demo-vault showing wiki nodes in teal, _sources in amber, research drafts in purple, and isolated _quarantine nodes in red" width="840" /><br />
-  <sub><em>Optional: because every node is plain Git Markdown using standard bundle-relative links, any vault opens natively in Obsidian (<code>wiki/</code> in teal, <code>_sources/</code> in amber, <code>research/</code> in purple, isolated <code>_quarantine/</code> in red).</em></sub>
+  <sub><em>Optional: because every node is plain Git Markdown using standard vault-relative links, any vault opens natively in Obsidian (<code>wiki/</code> in teal, <code>_sources/</code> in amber, <code>research/</code> in purple, isolated <code>_quarantine/</code> in red).</em></sub>
 </p>
 
 ### What a Node Looks Like
@@ -119,10 +119,21 @@ Each claim is anchored by a deterministic SHA-256 span hash in [`.claims/concept
 
 Requires **Python 3.11+**. All core validation, security gates, dreaming, Error Book, attestation, catalog export, integration hooks, and local benchmark commands ship in one package with zero third-party Python runtime dependencies (`pytest>=8.0` is an optional `dev` dependency).
 
+From source (works today):
+
 ```bash
 git clone https://github.com/kasimlohar/engram.git && cd engram
 pip install -e .
 ```
+
+From PyPI (available once 0.6.0 is published; the distribution is named `engram-kg`, while the import name and CLI stay `engram`):
+
+```bash
+pip install engram-kg
+```
+
+> [!NOTE]
+> The unrelated PyPI package named `engram` also installs an `engram` import package. Do not install both into the same environment.
 
 Or with `uv`:
 
@@ -133,6 +144,10 @@ uv sync
 
 For full platform-specific installation (Windows PowerShell, macOS/Linux, global `PATH` setup, optional `qmd`/Neo4j configuration, and troubleshooting), see [`SETUP.md`](SETUP.md).
 
+### Compatibility
+
+`engram` is Beta (0.x). The **stable contract** is the on-disk format: the Vault layout, Node frontmatter, and the `.claims/` sidecar schema (including its serialized `page` key). Any change to that contract is called out in [`CHANGELOG.md`](CHANGELOG.md) with migration steps. CLI flags, command output, and Python internals may change in any minor release before 1.0, and commands marked *(experimental)* may change the most.
+
 ---
 
 ## Quickstart
@@ -142,7 +157,7 @@ The repository ships a synthetic 13-node knowledge graph in [`examples/demo-vaul
 Run these commands from the repository root:
 
 ```bash
-# 1. Verify schema, bundle links, .claims/ SHA-256 spans, open conflicts, and AGENTS budget
+# 1. Verify schema, vault-relative links, .claims/ SHA-256 spans, open conflicts, and AGENTS budget
 engram validate --root examples/demo-vault
 
 # 2. Fast single-node check (<150 ms) used by agent post-write hooks
@@ -207,6 +222,8 @@ Core daily commands:
 <details>
 <summary>Full CLI reference (20 commands)</summary>
 
+Commands marked *(experimental)* work and are tested, but their flags, output, and on-disk records may change in any minor release before 1.0.
+
 <p><strong>Core Vault</strong></p>
 
 | Command | Purpose | External Deps |
@@ -223,18 +240,18 @@ Core daily commands:
 | `engram ingress` | Enforce `allowlist.yaml`, redact PII/secrets, strip smuggling, and nonce-wrap inputs | None |
 | `engram write-gate` | Enforce 5-stage promotion checks, trust monotonicity, and fail-closed 4-eyes review | None |
 | `engram egress` | Code-enforced `tenant`/`acl` filtering, read-time nonces, and `--high-stakes` consensus | Optional `qmd` / Neo4j |
-| `engram attest` | Record and verify OKF v0.2 `Attested Computation` runtime receipts | None |
+| `engram attest` *(experimental)* | Record and verify OKF v0.2 `Attested Computation` runtime receipts | None |
 
 <p><strong>Maintenance & Evals</strong></p>
 
 | Command | Purpose | External Deps |
 | :--- | :--- | :--- |
-| `engram dream` | Evidence-anchored offline consolidation, link repair, and Mapmaker size budgets | Git (for worktrees) |
-| `engram error-book` | Manage the `Discover -> Attribute -> Constrain -> Inject -> Verify & Close` loop | None |
+| `engram dream` *(experimental)* | Evidence-anchored offline consolidation, link repair, and Size Budget enforcement | Git (for worktrees) |
+| `engram error-book` *(experimental)* | Manage the `Discover -> Attribute -> Constrain -> Inject -> Verify & Close` loop | None |
 | `engram resolve` | Three-band entity resolution (`MERGE`, `SAME_AS`, `DIFFERENT_FROM`) | Optional Neo4j |
-| `engram consolidate` | Run isolated Git worktree consolidation with single-writer partitioning | Git |
-| `engram merge-queue` | Atomic serialized worktree integration with `validate` + `write-gate --ci` | Git |
-| `engram bench` | Compare `engram` against `grep` and Decomposition-RAG over `golden_tasks.yaml` | None |
+| `engram consolidate` *(experimental)* | Run isolated Git worktree consolidation with single-writer partitioning | Git |
+| `engram merge-queue` *(experimental)* | Atomic serialized worktree integration with `validate` + `write-gate --ci` | Git |
+| `engram bench` *(experimental)* | Compare `engram` against `grep` and Decomposition-RAG over `golden_tasks.yaml` | None |
 
 <p><strong>Projections & Integrations</strong></p>
 
@@ -245,7 +262,7 @@ Core daily commands:
 | `engram query` | Bounded Neo4j traversal (`expand`, `path`, `as-of`, `analytics`) | Neo4j |
 | `engram hook` | Unified `pre-write`, `post-write`, and `compact` handler for agent runtimes | None |
 | `engram integrate` | Opt-in, non-destructive installer for OpenCode, Claude Code, and Antigravity | None |
-| `engram mcp` | Optional read-only stdio MCP server wrapping `engram query` | Neo4j |
+| `engram mcp` *(experimental)* | Optional read-only stdio MCP server wrapping `engram query` | Neo4j |
 
 </details>
 
@@ -321,6 +338,8 @@ Prompt rules alone are not security boundaries. `engram` enforces untrusted-inpu
 ---
 
 ## Development & Contributing
+
+The project's vocabulary is defined in [GLOSSARY.md](GLOSSARY.md), and significant design decisions are recorded in [docs/adr/](docs/adr/).
 
 All unit and security regression tests mock Neo4j and run locally without Docker or API keys:
 

@@ -1,20 +1,21 @@
 """Deterministic validator for the engram Markdown knowledge graph.
 
 Checks:
-1. Every research/ and wiki/ page has parseable OKF v0.2 frontmatter with
+1. Every research/ and wiki/ Node has parseable OKF v0.2 frontmatter with
    the required fields and valid value shapes (plus compiled LinkML JSON Schema).
-2. Every bundle-relative Markdown link resolves to a file inside the vault.
+2. Every vault-relative Markdown link resolves to a file inside the vault.
 3. Every typed-edge target (depends_on, supersedes, contradicts, related,
    same_as, different_from) resolves to a file inside the vault.
 4. Every sources[].sha256 matches the current hash of its /_sources/ file.
-5. Every page past stale_after is reported as STALE and fails the run.
-6. Every wiki/ page with zero incoming bundle links or typed edges is
+5. Every Node past stale_after is reported as STALE and fails the run.
+6. Every wiki/ Node with zero incoming vault-relative links or typed edges is
    reported as an orphan.
-7. Candidate duplicate wiki/ pages are reported when normalized filenames,
+7. Candidate duplicate wiki/ Nodes are reported when normalized filenames,
    titles, or aliases collide.
 8. Open `> CONFLICT:` callouts without a `Resolution:` line are reported.
 9. Source-span hashes in `.claims/` sidecars match referenced lines in `_sources/`.
-10. `AGENTS.md` stays strictly under 150 instructions with inline why-comments.
+10. Every Node under _archive/ has status: archived.
+11. `AGENTS.md` stays strictly under 150 instructions with inline why-comments.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from .metrics import count_quarantined, log_metric
 
 DEFAULT_ROOT = Path(".")
 NODE_DIRS = ("research", "wiki")
+ARCHIVE_DIR = "_archive"
 LINK_DIRS = ("research", "wiki")
 LINK_ROOT_DOCS = ("AGENTS.md", "log.md")
 STATUSES = {"draft", "stable", "deprecated", "archived"}
@@ -362,13 +364,13 @@ def resolve_bundle_path(root: Path, url_path: str) -> tuple[Path | None, str | N
     cleaned = url_path.split("#", 1)[0].split("?", 1)[0]
     cleaned = unquote(cleaned)
     if not cleaned.startswith("/"):
-        return None, "is not bundle-relative (expected a leading '/')"
+        return None, "is not vault-relative (expected a leading '/')"
     resolved_root = root.resolve()
     candidate = (resolved_root / cleaned.lstrip("/")).resolve()
     try:
         candidate.relative_to(resolved_root)
     except ValueError:
-        return None, "escapes the engram bundle root"
+        return None, "escapes the engram vault root"
     return candidate, None
 
 
@@ -621,7 +623,7 @@ def validate_node(
     if rel.startswith("wiki/") and frontmatter.get("status") == "stable":
         v_list = frontmatter.get("verified")
         if not isinstance(v_list, list) or not v_list:
-            report.error(rel, "canonical stable wiki/ page must include verified attestation")
+            report.error(rel, "canonical stable wiki/ Node must include a verified entry")
 
     for field in ("type", "title"):
         value = frontmatter.get(field)
@@ -690,7 +692,7 @@ def validate_node(
         elif stale_at < now:
             report.error(
                 rel,
-                f"STALE: stale_after {stale_after} has passed; re-verify this page",
+                f"STALE: stale_after {stale_after} has passed; re-verify this Node",
             )
 
     sources = frontmatter.get("sources")
@@ -963,7 +965,7 @@ def validate_hygiene(
             orphan_count += 1
             report.warning(
                 relpath(page, root),
-                "orphan page: no incoming bundle link or typed edge",
+                "orphan Node: no incoming vault-relative link or typed edge",
             )
 
     groups: dict[str, dict[str, set[str]]] = {}
@@ -1051,7 +1053,7 @@ def validate_claims(
 
         page_ref = payload.get("page")
         if not isinstance(page_ref, str) or not page_ref.startswith("/wiki/"):
-            report.error(sidecar_rel, "page must be a bundle-relative /wiki/... path")
+            report.error(sidecar_rel, "page must be a vault-relative /wiki/... path")
             continue
 
         page_path, path_err = resolve_bundle_path(root, page_ref)
@@ -1202,6 +1204,27 @@ def iter_nodes(root: Path):
             for path in sorted(base.rglob("*.md")):
                 if path.is_file():
                     yield path
+
+
+def validate_archive(root: Path, report: Report) -> int:
+    """Require every Node under _archive/ to carry status: archived."""
+    base = root / ARCHIVE_DIR
+    if not base.is_dir():
+        return 0
+    count = 0
+    for path in sorted(base.rglob("*.md")):
+        if not path.is_file():
+            continue
+        count += 1
+        rel = relpath(path, root)
+        frontmatter = read_frontmatter(path)
+        if frontmatter is None:
+            report.error(rel, "archived Node must have readable YAML frontmatter with status: archived")
+            continue
+        status = frontmatter.get("status")
+        if status != "archived":
+            report.error(rel, f"Node in {ARCHIVE_DIR}/ must have status: archived; got {status!r}")
+    return count
 
 
 def iter_link_docs(root: Path):
@@ -1426,6 +1449,8 @@ def validate_vault(
         source_refs += page_sources
         edge_refs += page_edges
 
+    archived_count = validate_archive(resolved_root, report)
+
     link_docs = list(iter_link_docs(resolved_root))
     link_count = 0
     for path in link_docs:
@@ -1443,6 +1468,7 @@ def validate_vault(
     summary = {
         "root": str(resolved_root),
         "nodes": len(nodes),
+        "archived_nodes": archived_count,
         "link_docs": len(link_docs),
         "bundle_links": link_count,
         "typed_edges": edge_refs,

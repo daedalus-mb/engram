@@ -2,7 +2,7 @@
 name: engram-validate
 description: >-
   Run deterministic validation across `engram/` (single-file or full vault): OKF v0.2
-  frontmatter, LinkML schema sync, bundle-relative links, SHA-256 source and `.claims/`
+  frontmatter, LinkML schema sync, vault-relative links, SHA-256 source and `.claims/`
   span hashes, attestations, and Error Book status.
 ---
 

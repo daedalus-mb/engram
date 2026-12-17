@@ -194,3 +194,20 @@ def test_bench_baseline_grep_runs_cleanly_against_demo_vault(
     assert "baseline_grep" in out
     if not existed_before:
         assert not metrics_file.exists()
+
+
+def test_absorption_archives_node_with_archived_status(vault_copy: Path) -> None:
+    from engram import resolve
+    from engram import validate as v
+
+    result = resolve.apply_merge(
+        vault_copy,
+        "/wiki/entities/tenant-rbac-policy.md",
+        "/wiki/entities/partner-settlement-keys.md",
+    )
+    archived = vault_copy / result["archived_to"].lstrip("/")
+    assert archived.is_file()
+    fm = v.read_frontmatter(archived) or {}
+    assert fm.get("status") == "archived"
+    _, report, _ = v.validate_vault(vault_copy)
+    assert not [m for p, m in report.errors if p.startswith("_archive/")]

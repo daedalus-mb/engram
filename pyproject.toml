@@ -3,8 +3,8 @@ requires = ["hatchling>=1.21"]
 build-backend = "hatchling.build"
 
 [project]
-name = "engram"
-version = "0.5.0"
+name = "engram-kg"
+version = "0.6.0"
 description = "Agent-maintained Markdown knowledge graph in Git, with deterministic validation, security gates, and hybrid search."
 readme = "README.md"
 license = "Apache-2.0"
@@ -41,6 +41,24 @@ engram = "engram.cli:main"
 [dependency-groups]
 dev = [
   "pytest>=8.0",
+]
+
+[tool.hatch.build.targets.sdist]
+# Explicit allowlist so untracked local files never leak into the sdist.
+only-include = [
+  "src",
+  "templates",
+  "integrations",
+  "tests",
+  "examples",
+  "docs/adr",
+  "README.md",
+  "LICENSE",
+  "CHANGELOG.md",
+  "GLOSSARY.md",
+  "SETUP.md",
+  "SECURITY.md",
+  "CONTRIBUTING.md",
 ]
 
 [tool.hatch.build.targets.wheel]

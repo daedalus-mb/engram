@@ -2,6 +2,25 @@
 
 All notable changes to `engram` will be documented in this file.
 
+## [0.6.0] — Unreleased
+
+### Changed
+
+- **Distribution renamed to `engram-kg`** on PyPI, because `engram` is taken by an unrelated package. The import name (`import engram`) and the `engram` CLI are unchanged. The GitHub Actions integration kit now installs `engram-kg`.
+- **Archived Nodes (on-disk contract change).** `engram resolve apply-merge` now sets `status: archived` on the Node it moves into `_archive/`, and `engram validate` fails any Node under `_archive/` whose status is not `archived`. The `validate` JSON summary gains an `archived_nodes` count.
+- `dream`, `consolidate`, `merge-queue`, `error-book`, `attest`, `bench`, and `mcp` are labelled **experimental** in `--help` and the README.
+- Docs, CLI help, and messages use the vocabulary in the new [`GLOSSARY.md`](GLOSSARY.md) ("vault-relative" paths, "Node"). Validation messages that tests or scripts may match changed: `escapes the engram vault root`, `orphan Node: ...`, and `canonical stable wiki/ Node must include a verified entry`.
+- The MCP server reports the package version instead of a hard-coded `0.5.0`.
+
+### Added
+
+- `GLOSSARY.md` and the first ADRs under `docs/adr/`.
+- A README **Compatibility** section defining the stable contract: Vault layout, Node frontmatter, and the `.claims/` sidecar schema.
+
+### Migration
+
+- If you archived Nodes with an earlier version, set `status: archived` in the frontmatter of every `.md` file under `_archive/`, then run `engram validate`.
+
 ## [0.5.0] — 2026-12-10
 
 ### Added

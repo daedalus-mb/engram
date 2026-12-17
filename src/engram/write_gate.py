@@ -138,7 +138,7 @@ def _check_stage_1_and_2_and_3(
         return (
             3,
             [
-                f"trust escalation blocked: page declares {declared_tier!r} "
+                f"trust escalation blocked: Node declares {declared_tier!r} "
                 f"but cited source has {weakest_trust(source_tiers)!r}"
             ],
             {"declared_tier": declared_tier, "source_tiers": source_tiers},
@@ -277,7 +277,7 @@ def check_ci(root: Path) -> tuple[bool, list[str]]:
 
 def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--root", type=Path, default=v.DEFAULT_ROOT)
-    parser.add_argument("--ci", action="store_true", help="Audit all committed wiki/ pages in CI mode")
+    parser.add_argument("--ci", action="store_true", help="Audit all committed wiki/ Nodes in CI mode")
     parser.add_argument("--candidate", type=Path, help="Candidate Markdown file proposed for wiki/")
     parser.add_argument("--target", help="Target bundle-relative /wiki/... path")
     parser.add_argument("--claims", type=Path, help="Optional .claims/ JSON sidecar for candidate")

@@ -66,7 +66,7 @@ def test_broken_and_escaping_links_fail(vault_copy: Path) -> None:
     assert code == 1
     msgs = [m for _, m in report.errors]
     assert any("does not resolve" in m for m in msgs)
-    assert any("escapes the engram bundle root" in m for m in msgs)
+    assert any("escapes the engram vault root" in m for m in msgs)
 
 
 def test_source_sha256_and_claims_span_drift_fail(vault_copy: Path) -> None:
@@ -111,7 +111,7 @@ def test_orphan_and_duplicate_detection(vault_copy: Path) -> None:
     assert summary["orphans"] >= 1
     assert summary["duplicate_groups"] >= 1
     warn_msgs = [m for _, m in report.warnings]
-    assert any("orphan page" in m for m in warn_msgs)
+    assert any("orphan Node" in m for m in warn_msgs)
     assert any("duplicate candidate" in m for m in warn_msgs)
 
 

@@ -315,14 +315,14 @@ def apply_merge(
     p_can, err_c = v.resolve_bundle_path(root, canonical)
     p_abs, err_a = v.resolve_bundle_path(root, absorbed)
     if err_c or p_can is None or not p_can.is_file():
-        raise ValueError(f"Invalid canonical page: {canonical}")
+        raise ValueError(f"Invalid canonical Node: {canonical}")
     if err_a or p_abs is None or not p_abs.is_file():
-        raise ValueError(f"Invalid absorbed page: {absorbed}")
+        raise ValueError(f"Invalid absorbed Node: {absorbed}")
 
     norm_can = f"/{v.relpath(p_can, root)}"
     norm_abs = f"/{v.relpath(p_abs, root)}"
     if norm_can == norm_abs:
-        raise ValueError("Cannot merge a page with itself")
+        raise ValueError("Cannot absorb a Node into itself")
 
     abs_fm = v.read_frontmatter(p_abs) or {}
     absorbed_names = []
@@ -381,7 +381,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     p_diff.add_argument("page_a")
     p_diff.add_argument("page_b")
 
-    p_merge = sub.add_parser("apply-merge", help="Merge absorbed page into canonical page")
+    p_merge = sub.add_parser("apply-merge", help="Absorb one Node into a surviving Canonical Node and archive it")
     p_merge.add_argument("canonical")
     p_merge.add_argument("absorbed")
 

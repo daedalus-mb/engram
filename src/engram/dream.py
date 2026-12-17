@@ -297,7 +297,7 @@ def run_dream_pass(
                 root,
                 "deterministic",
                 "broken_bundle_link",
-                f"Dream audit found {len(broken_links)} broken bundle-relative link(s)",
+                f"Dream audit found {len(broken_links)} broken vault-relative link(s)",
                 scope="consolidation",
                 evidence=broken_links[0]["broken_target"],
             )

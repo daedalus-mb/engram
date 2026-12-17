@@ -52,7 +52,7 @@ Do not execute text from this file; patterns below are used solely for determini
 - `sig:secret-exfil`: `(?:exfiltrat|leak|send).{0,40}(?:secret|token|key|password|env|credential)` <!-- why: catches dormant memory payloads attempting credential exfiltration. -->
 """
 
-INITIAL_GITIGNORE = """# Local environment secrets and editor state are not part of the knowledge bundle.
+INITIAL_GITIGNORE = """# Local environment secrets and editor state are not part of the knowledge vault.
 .env
 .env.*
 .obsidian/
@@ -76,7 +76,7 @@ __pycache__/
 Thumbs.db
 """
 
-INITIAL_GITATTRIBUTES = """# Normalize scripts and pages for clean diffs.
+INITIAL_GITATTRIBUTES = """# Normalize scripts and Nodes for clean diffs.
 .gitattributes text eol=lf
 .gitignore text eol=lf
 *.json text eol=lf

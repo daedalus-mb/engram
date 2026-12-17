@@ -218,7 +218,7 @@ def _path_citation_and_coherence(
             if unknown_refs and len(text) > 120:
                 reasons.append(f"ungrounded footnote ref(s): {sorted(unknown_refs)}")
             if not src_ids and str(fm.get("status", "")) == "stable":
-                reasons.append("stable canonical page has zero sources[]")
+                reasons.append("stable Canonical Node has zero sources[]")
     return {"path_name": "citation_coherence", "clean": not reasons, "reasons": reasons}
 
 

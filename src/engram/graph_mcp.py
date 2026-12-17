@@ -27,7 +27,7 @@ TOOLS = [
     },
     {
         "name": "graph_path",
-        "description": "Shortest typed path between two bundle-relative paths in Neo4j.",
+        "description": "Shortest typed path between two vault-relative paths in Neo4j.",
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True},
         "inputSchema": {
             "type": "object",

@@ -19,9 +19,9 @@ graph, embeddings, SQLite files, and caches are disposable and never authoritati
    are source-grounded and stable.
    <!-- why: staging keeps half-formed synthesis out of the canonical graph. -->
 3. **Cite.** Add `sources: [{id, resource, sha256}]` to frontmatter, cite
-   claims inline as `[^id]`, and link with bundle-relative paths such as
+   claims inline as `[^id]`, and link with vault-relative paths such as
    `/wiki/decisions/0001-example.md`.
-   <!-- why: claim-level provenance and portable links keep the bundle auditable and movable. -->
+   <!-- why: claim-level provenance and portable links keep the vault auditable and movable. -->
 4. **Flag conflicts.** Never silently overwrite a contradicting claim. Add a
    `> CONFLICT:` callout naming both sources and leave the resolution explicit.
    <!-- why: a silent overwrite destroys evidence that a disagreement existed. -->
@@ -35,13 +35,13 @@ graph, embeddings, SQLite files, and caches are disposable and never authoritati
    when the term, filename, or phrase is known.
    <!-- why: exact lookup is faster and more reliable than loading embedding models. -->
 2. **Conceptual / paraphrased recall.** Use `engram egress search --mode hybrid`
-   and open only the top 2–5 pages.
-   <!-- why: hybrid recall finds paraphrased wording, while claims need full-page context. -->
+   and open only the top 2–5 Nodes.
+   <!-- why: hybrid recall finds paraphrased wording, while claims need full-Node context. -->
 3. **Mandatory exact fallback.** If hybrid search returns weak or surprising
    results, re-run with BM25 or `grep` before concluding a topic is missing.
    <!-- why: rerankers can demote an exact match below a plausible near-miss. -->
 4. **Relationship traversal.** Follow `depends_on`, `supersedes`, `contradicts`,
-   `related`, and bundle-relative links directly; keep traversal bounded.
+   `related`, and vault-relative links directly; keep traversal bounded.
    <!-- why: typed edges and links are the graph; broad crawling is token-expensive. -->
 5. **Multi-hop & temporal queries.** Use `engram query` (`expand`, `path`,
    `as-of`, `analytics`) or `engram egress graph` for dependency chains and

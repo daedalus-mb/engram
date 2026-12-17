@@ -18,7 +18,13 @@ Complete installation, configuration, optional service setup, agent integration,
 
 ## 2. Install `engram` (Cross-Platform)
 
-Clone the repository and enter the project directory first:
+To use `engram` without changing it, skip the clone and install the published package from PyPI (the distribution is named `engram-kg`; the CLI is `engram`):
+
+```bash
+uv tool install engram-kg   # global CLI on PATH, or: pip install engram-kg
+```
+
+The rest of this section installs from source, for contributors. Clone the repository and enter the project directory first:
 
 ```bash
 git clone https://github.com/kasimlohar/engram.git
@@ -53,7 +59,7 @@ uv sync
 
 ### Option B: Using `python -m venv` + `pip`
 
-These steps install from a source checkout, which works today. Once 0.6.0 is published to PyPI you can instead run `pip install engram-kg` (the distribution name; the import name and CLI stay `engram`). Do not install the unrelated PyPI package named `engram`.
+These steps install from a source checkout, for working on `engram` itself. To just use it, run `pip install engram-kg` inside the activated environment instead of `pip install -e .` (the distribution is named `engram-kg`; the import name and CLI stay `engram`). Do not install the unrelated PyPI package named `engram`.
 
 - **macOS / Linux (`bash`/`zsh`):**
 

@@ -119,27 +119,26 @@ Each claim is anchored by a deterministic SHA-256 span hash in [`.claims/concept
 
 Requires **Python 3.11+**. All core validation, security gates, dreaming, Error Book, attestation, catalog export, integration hooks, and local benchmark commands ship in one package with zero third-party Python runtime dependencies (`pytest>=8.0` is an optional `dev` dependency).
 
-From source (works today):
-
-```bash
-git clone https://github.com/kasimlohar/engram.git && cd engram
-pip install -e .
-```
-
-From PyPI (available once 0.6.0 is published; the distribution is named `engram-kg`, while the import name and CLI stay `engram`):
+Install from [PyPI](https://pypi.org/project/engram-kg/). The distribution is named `engram-kg`; the import name and CLI stay `engram`:
 
 ```bash
 pip install engram-kg
 ```
 
+Or install the CLI globally with `uv`:
+
+```bash
+uv tool install engram-kg
+```
+
 > [!NOTE]
 > The unrelated PyPI package named `engram` also installs an `engram` import package. Do not install both into the same environment.
 
-Or with `uv`:
+To work on `engram` itself, install from source:
 
 ```bash
 git clone https://github.com/kasimlohar/engram.git && cd engram
-uv sync
+pip install -e .   # or: uv sync
 ```
 
 For full platform-specific installation (Windows PowerShell, macOS/Linux, global `PATH` setup, optional `qmd`/Neo4j configuration, and troubleshooting), see [`SETUP.md`](SETUP.md).

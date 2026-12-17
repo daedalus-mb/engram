@@ -1,12 +1,12 @@
 [build-system]
-requires = ["hatchling>=1.21"]
+requires = ["hatchling>=1.21", "hatch-fancy-pypi-readme>=24.1"]
 build-backend = "hatchling.build"
 
 [project]
 name = "engram-kg"
 version = "0.7.0"
 description = "Agent-maintained Markdown knowledge graph in Git, with deterministic validation, security gates, and hybrid search."
-readme = "README.md"
+dynamic = ["readme"]
 license = "Apache-2.0"
 requires-python = ">=3.11"
 authors = [
@@ -43,6 +43,32 @@ dev = [
   "pytest>=8.0",
 ]
 
+# PyPI does not serve repository files, so relative README links and images are
+# rewritten to absolute URLs pinned to the release tag. Images come first, so
+# every relative "](...)" left afterwards is a link. Absolute (http), anchor (#)
+# and vault-root (/) targets are left alone. $HFPR_VERSION is filled in last.
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.fragments]]
+path = "README.md"
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(<img\b[^>]*?\bsrc=")(?!https?://|#|/)([^"]+)"'
+replacement = '\1https://raw.githubusercontent.com/kasimlohar/engram/v$HFPR_VERSION/\2"'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '!\[([^\]]*)\]\((?!https?://|#|/)([^)\s]+)\)'
+replacement = '![\1](https://raw.githubusercontent.com/kasimlohar/engram/v$HFPR_VERSION/\2)'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(\bhref=")(?!https?://|#|/|mailto:)([^"]+)"'
+replacement = '\1https://github.com/kasimlohar/engram/blob/v$HFPR_VERSION/\2"'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?://|#|/|mailto:)([^)\s]+)\)'
+replacement = '](https://github.com/kasimlohar/engram/blob/v$HFPR_VERSION/\1)'
+
 [tool.hatch.build.targets.sdist]
 # Explicit allowlist so untracked local files never leak into the sdist.
 only-include = [
@@ -52,6 +78,9 @@ only-include = [
   "tests",
   "examples",
   "docs/adr",
+  "docs/architecture.md",
+  "docs/cli.md",
+  "docs/integrations.md",
   "docs/why-engram.md",
   "README.md",
   "LICENSE",

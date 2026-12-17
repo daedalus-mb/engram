@@ -1,0 +1,52 @@
+# engram CLI reference
+
+All 20 `engram` commands, grouped by job. Run `engram <command> --help` for every flag. Terms in **bold** are defined in [GLOSSARY.md](../GLOSSARY.md).
+
+Commands marked *(experimental)* work and are tested, but their flags, output, and on-disk records may change in any minor release before 1.0. A test checks this page against the CLI, so the list and its labels stay current.
+
+## Core Vault
+
+| Command | Purpose | External Deps |
+| :--- | :--- | :--- |
+| `engram init` | Scaffold a complete **Vault** from [`templates/`](../templates/) | None |
+| `engram validate` | **Validation** of frontmatter, LinkML schema, links, SHA-256, `.claims/`, and the `AGENTS.md` budget (`--file` for a single Node in under 150 ms) | None |
+| `engram compile-schema` | Compile `schema/engram.yaml` (LinkML) to JSON Schema and SHACL (`--check` for CI) | None |
+| `engram export-catalog` | Export verified `stable` OKF v0.2 Nodes into a portable JSON catalog bundle | None |
+
+## Security Gates
+
+| Command | Purpose | External Deps |
+| :--- | :--- | :--- |
+| `engram ingress` | **Ingress**: enforce `allowlist.yaml`, redact PII/secrets, strip smuggling, and nonce-wrap inputs | None |
+| `engram write-gate` | **Write Gate**: 5-stage Promotion checks, Trust Tier monotonicity, and fail-closed 4-eyes review | None |
+| `engram egress` | **Egress**: code-enforced Tenant/ACL filtering, read-time nonces, and a `--high-stakes` **Consensus Check** | Optional `qmd` / Neo4j |
+| `engram attest` *(experimental)* | Record and verify **Attestations** (OKF v0.2 `Attested Computation` receipts) | None |
+
+## Maintenance & Evals
+
+| Command | Purpose | External Deps |
+| :--- | :--- | :--- |
+| `engram dream` *(experimental)* | **Dreaming**: Claim-anchored offline synthesis, Link repair, and **Size Budget** enforcement | Git (for worktrees) |
+| `engram error-book` *(experimental)* | Manage the **Error Book** loop: discovery, attribution, constraint, injection, and closure | None |
+| `engram resolve` | Three-band **Entity Resolution**: **Absorption** (`MERGE`), `SAME_AS`, and `DIFFERENT_FROM` | Optional Neo4j |
+| `engram consolidate` *(experimental)* | Run **Consolidation** in an isolated Git worktree with single-writer partitioning | Git |
+| `engram merge-queue` *(experimental)* | **Merge Queue**: serialized worktree integration gated by `validate` and `write-gate --ci` | Git |
+| `engram bench` *(experimental)* | Compare engram against `grep` and Decomposition-RAG over `golden_tasks.yaml` | None |
+
+## Projections & Integrations
+
+| Command | Purpose | External Deps |
+| :--- | :--- | :--- |
+| `engram reindex` | Cross-platform refresh of the disposable `qmd` and Neo4j **Projections** | `qmd` / Neo4j |
+| `engram sync-graph` | Idempotent, LLM-free Markdown-to-Neo4j Projection sync | Neo4j |
+| `engram query` | Bounded Neo4j traversal (`expand`, `path`, `as-of`, `analytics`) | Neo4j |
+| `engram hook` | Unified `pre-write`, `post-write`, and `compact` handler for agent runtimes | None |
+| `engram integrate` | Opt-in, non-destructive installer for OpenCode, Claude Code, and Antigravity ([details](integrations.md)) | None |
+| `engram mcp` *(experimental)* | Optional read-only stdio MCP server wrapping `engram query` | Neo4j |
+
+## Reading `bench` output
+
+`engram bench` prints one row per stack. `acc` and `cite` are averages over the benchmark tasks:
+
+- `acc` measures fact recall in the retrieved text: the share of a task's `expected_facts` strings that appear in it. No model answer is scored.
+- `cite` is the share of a task's checked Claims whose recorded hash equals the SHA-256 of the Source Span, taken from the `.claims/` sidecars of the returned Nodes. The `grep` and Decomposition-RAG baselines do not check Claims, so their `cite` is always 0.000.

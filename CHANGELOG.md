@@ -2,6 +2,21 @@
 
 All notable changes to `engram` will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- **README is now a short entry page.** The data flow, Vault layout, and sample Node moved to [`docs/architecture.md`](docs/architecture.md); the full command reference to [`docs/cli.md`](docs/cli.md); and the agent integration table to [`docs/integrations.md`](docs/integrations.md).
+- The quickstart starts with `engram init`, which needs no clone. The demo Vault's `egress read` step uses `wiki/entities/...` without a leading `/`, which Git Bash on Windows rewrote into a Windows path.
+- The README on PyPI now uses absolute links and images pinned to the release tag. They are rewritten at build time by `hatch-fancy-pypi-readme`, a build-only dependency; runtime dependencies are still empty.
+- Glossary: an **Error Entry** moves through discovery, attribution, constraint, **injection** (was "activation") and closure, matching `engram error-book inject`.
+
+### Added
+
+- `tests/test_readme.py` runs the README quickstart and compares its sample output (ignoring latency). It also checks that `docs/cli.md` lists every command with the right *(experimental)* label.
+- CI runs `twine check --strict` on the built distributions, checks that the wheel's README metadata has no relative links left, and checks `#anchor` links in the docs.
+- `assets/demo.tape` re-records the demo GIF with `vhs`.
+
 ## [0.7.0] — 2026-12-17
 
 ### Changed

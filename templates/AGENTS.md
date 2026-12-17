@@ -73,4 +73,4 @@ graph, embeddings, SQLite files, and caches are disposable and never authoritati
 
 Keep this file under 150 instructions; every rule carries an inline why comment
 and optional retirement condition.
-<!-- why: empirical instruction ceilings prevent catastrophic remembering and silent prompt decay. -->
+<!-- why: a conservative instruction budget limits prompt growth and instruction-following decay; see docs/why-engram.md. -->

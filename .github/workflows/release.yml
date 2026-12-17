@@ -60,6 +60,9 @@ jobs:
             examples/
             integrations/
           if-no-files-found: error
+          # The demo vault keeps .claims/ sidecars and _archive/.gitkeep, which
+          # upload-artifact@v4 skips by default.
+          include-hidden-files: true
 
   test-wheel:
     name: Test installed wheel (Python ${{ matrix.python-version }})

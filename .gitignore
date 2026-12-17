@@ -29,3 +29,8 @@ Thumbs.db
 .neo4j/
 .worktrees/
 node_modules/
+
+# Local agent tooling (anchored to the repo root so integrations/ is unaffected).
+/.agents/
+/.claude/
+/skills-lock.json

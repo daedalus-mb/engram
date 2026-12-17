@@ -1,0 +1,154 @@
+name: release
+
+# v* tag push  -> build, test the wheel, publish to PyPI     (environment: pypi)
+# manual run   -> build, test the wheel, publish to TestPyPI (environment: testpypi)
+# Both publish via PyPI Trusted Publishing; no API tokens are stored.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build sdist and wheel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check tag matches pyproject version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match pyproject.toml version ${version}"
+            exit 1
+          fi
+
+      - name: Build distributions
+        run: |
+          python -m pip install build
+          python -m build
+
+      - name: Check packaged templates and integrations
+        run: |
+          version="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          python .github/scripts/check_dist.py dist --expect-version "$version"
+
+      - name: Upload distributions
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+      - name: Upload test suite and fixtures
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-suite
+          path: |
+            tests/
+            examples/
+            integrations/
+          if-no-files-found: error
+
+  test-wheel:
+    name: Test installed wheel (Python ${{ matrix.python-version }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      # No checkout: the wheel is tested from a directory with no access to src/.
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Download distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: ${{ runner.temp }}/dist
+
+      - name: Download test suite and fixtures
+        uses: actions/download-artifact@v4
+        with:
+          name: test-suite
+          path: ${{ runner.temp }}/suite
+
+      - name: Install wheel into a clean virtual environment
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m venv venv
+          venv/bin/python -m pip install --upgrade pip
+          venv/bin/python -m pip install dist/*.whl pytest
+          echo "${{ runner.temp }}/venv/bin" >> "$GITHUB_PATH"
+
+      - name: Smoke test the CLI
+        working-directory: ${{ runner.temp }}
+        run: |
+          engram --version
+          engram --help > /dev/null
+          engram init smoke-vault
+          engram validate --root smoke-vault
+          engram integrate opencode --dry-run --root smoke-vault
+          python -c "import engram, pathlib; p = pathlib.Path(engram.__file__); assert 'site-packages' in p.parts, p; print('imported from', p)"
+
+      - name: Run test suite against the installed wheel
+        working-directory: ${{ runner.temp }}/suite
+        run: python -m pytest -q tests
+
+  publish-testpypi:
+    name: Publish to TestPyPI
+    if: github.event_name == 'workflow_dispatch'
+    needs: [build, test-wheel]
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/p/engram-kg
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Publish to TestPyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+
+  publish-pypi:
+    name: Publish to PyPI
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [build, test-wheel]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/engram-kg
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

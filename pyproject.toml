@@ -43,6 +43,24 @@ dev = [
   "pytest>=8.0",
 ]
 
+[tool.hatch.build.targets.sdist]
+# Explicit allowlist so untracked local files never leak into the sdist.
+only-include = [
+  "src",
+  "templates",
+  "integrations",
+  "tests",
+  "examples",
+  "docs/adr",
+  "README.md",
+  "LICENSE",
+  "CHANGELOG.md",
+  "GLOSSARY.md",
+  "SETUP.md",
+  "SECURITY.md",
+  "CONTRIBUTING.md",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/engram"]
 

@@ -20,13 +20,25 @@ _Avoid_: Wiki page, published node
 A **Node** that has been removed from the canonical graph and kept only as an immutable audit snapshot, with status archived.
 _Avoid_: Deprecated node, deleted node (a deprecated **Canonical Node** is superseded but still in the graph)
 
+**Staging Area**:
+The part of a **Vault** that holds provisional draft **Nodes**: **Research Notes** and **Staged Nodes**. Nothing in it is canonical.
+_Avoid_: Drafts folder, sandbox
+
 **Research Note**:
-A provisional draft **Node** in the research staging area. It is never canonical and may carry provisional **Claims**.
+An exploratory **Node** type for open-ended synthesis. It lives only in the **Staging Area**, is never canonical and can never enter the canonical graph as-is.
 _Avoid_: Draft page, staging note
 
+**Staged Node**:
+A draft **Node** of a canonical type (Concept, Entity, Decision or MOC) waiting in the **Staging Area** for **Promotion**.
+_Avoid_: Draft Canonical Node, pending page
+
 **Promotion**:
-Moving a **Research Note** into the canonical graph as a **Canonical Node**, which must pass the **Write Gate**.
+Moving a **Staged Node** into the canonical graph as a stable **Canonical Node** through the **Write Gate**. A **Research Note** is promoted only by first rewriting it as a Staged Node.
 _Avoid_: Publishing, merging
+
+**Deprecation**:
+Marking an existing **Canonical Node** as superseded while it stays in the canonical graph. Distinct from archiving, which removes it and makes it an **Archived Node**.
+_Avoid_: Retiring, archiving
 
 **Edge**:
 A typed, optionally time-bounded relationship from one **Node** to another, declared in frontmatter using one of a closed set of six predicates: depends on, supersedes, contradicts, related, same as, different from.
@@ -62,7 +74,7 @@ A **Node**'s pointer to a **Source**, naming the Source and its expected hash.
 _Avoid_: Citation (that is the inline marker), sourceref
 
 **Claim**:
-An atomic statement made by a **Node**, grounded in exactly one **Span** of exactly one **Source**. Claims are required on **Canonical Nodes** and optional on **Research Notes**.
+An atomic statement made by a **Node**, grounded in exactly one **Span** of exactly one **Source**. Claims are required on **Canonical Nodes** and optional in the **Staging Area**.
 _Avoid_: Fact, assertion
 
 **Span**:

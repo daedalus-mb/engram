@@ -52,6 +52,7 @@ only-include = [
   "tests",
   "examples",
   "docs/adr",
+  "docs/why-engram.md",
   "README.md",
   "LICENSE",
   "CHANGELOG.md",

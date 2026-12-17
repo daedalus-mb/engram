@@ -353,6 +353,8 @@ pytest -v
 
 ## References
 
+The design rationale behind each of these, with verified citations, is in [`docs/why-engram.md`](docs/why-engram.md).
+
 - **Open Knowledge Format (OKF v0.2):** Provenance frontmatter, footnote claim attribution, `stale_after` expiration, and `Attested Computation` runtime receipts ([`templates/schema/engram.yaml`](templates/schema/engram.yaml)).
 - **LLM Wiki pattern:** Compilation-first Markdown synthesis separating immutable raw sources from compiled domain wikis.
 - **Source-span verification (`.claims/`):** Deterministic `#Lstart-Lend` SHA-256 sidecars preventing silent claim drift beneath source edits.

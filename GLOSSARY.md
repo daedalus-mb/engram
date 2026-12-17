@@ -156,7 +156,7 @@ _Avoid_: Mapmaker budget, quota
 The **Vault**'s record of recurring agent failures, each an **Error Entry**.
 
 **Error Entry**:
-One recurring failure tracked from discovery through attribution, constraint and activation to closure, once a constraint added to the agent's instructions is shown to prevent it.
+One recurring failure tracked from discovery through attribution, constraint and injection to closure, once a constraint injected into the agent's instructions is shown to prevent it.
 _Avoid_: Bug, incident
 
 ## Derived views

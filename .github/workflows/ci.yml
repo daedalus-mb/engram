@@ -56,8 +56,11 @@ jobs:
 
       - name: Build distributions
         run: |
-          python -m pip install build
+          python -m pip install build twine
           python -m build
+
+      - name: Check README renders on PyPI
+        run: twine check --strict dist/*
 
       - name: Check packaged templates and integrations
         run: python .github/scripts/check_dist.py dist
@@ -79,10 +82,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Check root Markdown links with lychee
+      - name: Check root Markdown links and anchors with lychee
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --root-dir . "README.md" "SETUP.md" "CONTRIBUTING.md" "SECURITY.md" "CHANGELOG.md" "GLOSSARY.md" "docs/why-engram.md" "docs/adr/*.md"
+          args: --offline --include-fragments=anchor-only --root-dir . "README.md" "SETUP.md" "CONTRIBUTING.md" "SECURITY.md" "CHANGELOG.md" "GLOSSARY.md" "docs/architecture.md" "docs/cli.md" "docs/integrations.md" "docs/why-engram.md" "docs/adr/*.md"
           fail: true
 
       - name: Check demo vault Markdown links with lychee
@@ -101,6 +104,9 @@ jobs:
             SECURITY.md
             CHANGELOG.md
             GLOSSARY.md
+            docs/architecture.md
+            docs/cli.md
+            docs/integrations.md
             docs/why-engram.md
             docs/adr/*.md
             examples/demo-vault/wiki/**/*.md

@@ -14,7 +14,9 @@ Checks:
    titles, or aliases collide.
 8. Open `> CONFLICT:` callouts without a `Resolution:` line are reported.
 9. Source-span hashes in `.claims/` sidecars match referenced lines in `_sources/`.
-10. Every Node under _archive/ has status: archived.
+10. Node type and status match the Node's location (ADR 0001): wiki/ holds
+    Concept, Entity, Decision or MOC with status stable | deprecated;
+    research/ holds any type with status draft; _archive/ holds status archived.
 11. `AGENTS.md` stays strictly under 150 instructions with inline why-comments.
 """
 
@@ -35,6 +37,12 @@ from .metrics import count_quarantined, log_metric
 DEFAULT_ROOT = Path(".")
 NODE_DIRS = ("research", "wiki")
 ARCHIVE_DIR = "_archive"
+CANONICAL_TYPES = ("Concept", "Entity", "Decision", "MOC")
+# ADR 0001: location decides which statuses (and, in wiki/, which types) a Node may have.
+LOCATION_STATUSES = {
+    "wiki": ("stable", "deprecated"),
+    "research": ("draft",),
+}
 LINK_DIRS = ("research", "wiki")
 LINK_ROOT_DOCS = ("AGENTS.md", "log.md")
 STATUSES = {"draft", "stable", "deprecated", "archived"}
@@ -582,6 +590,27 @@ def load_compiled_schema(root: Path) -> dict[str, object] | None:
     return loaded if isinstance(loaded, dict) else None
 
 
+def location_errors(rel: str, frontmatter: dict[str, object]) -> list[str]:
+    """Return ADR 0001 type/status violations for a Node at vault-relative path rel."""
+    top = rel.split("/", 1)[0]
+    allowed = LOCATION_STATUSES.get(top)
+    if allowed is None:
+        return []
+    errors: list[str] = []
+    node_type = frontmatter.get("type")
+    if top == "wiki" and isinstance(node_type, str) and node_type not in CANONICAL_TYPES:
+        errors.append(
+            f"type {node_type!r} is not allowed in wiki/; Canonical Nodes must be one of "
+            f"{', '.join(CANONICAL_TYPES)} (a ResearchNote stays in research/)"
+        )
+    status = frontmatter.get("status")
+    if isinstance(status, str) and status in STATUSES and status not in allowed:
+        errors.append(
+            f"status {status!r} is not allowed in {top}/; expected status: {' | '.join(allowed)}"
+        )
+    return errors
+
+
 def validate_node(
     path: Path,
     root: Path,
@@ -635,6 +664,8 @@ def validate_node(
     status = frontmatter.get("status")
     if "status" in frontmatter and status not in STATUSES:
         report.error(rel, f"status must be one of {sorted(STATUSES)}; got {status!r}")
+    for message in location_errors(rel, frontmatter):
+        report.error(rel, message)
 
     generated = frontmatter.get("generated")
     if "generated" in frontmatter:
@@ -1213,18 +1244,21 @@ def validate_archive(root: Path, report: Report) -> int:
         return 0
     count = 0
     for path in sorted(base.rglob("*.md")):
-        if not path.is_file():
-            continue
-        count += 1
-        rel = relpath(path, root)
-        frontmatter = read_frontmatter(path)
-        if frontmatter is None:
-            report.error(rel, "archived Node must have readable YAML frontmatter with status: archived")
-            continue
-        status = frontmatter.get("status")
-        if status != "archived":
-            report.error(rel, f"Node in {ARCHIVE_DIR}/ must have status: archived; got {status!r}")
+        if path.is_file():
+            count += 1
+            validate_archived_node(path, root, report)
     return count
+
+
+def validate_archived_node(path: Path, root: Path, report: Report) -> None:
+    rel = relpath(path, root)
+    frontmatter = read_frontmatter(path)
+    if frontmatter is None:
+        report.error(rel, "archived Node must have readable YAML frontmatter with status: archived")
+        return
+    status = frontmatter.get("status")
+    if status != "archived":
+        report.error(rel, f"Node in {ARCHIVE_DIR}/ must have status: archived; got {status!r}")
 
 
 def iter_link_docs(root: Path):
@@ -1371,6 +1405,8 @@ def validate_single_file(
         source_refs, edge_refs = validate_node(
             resolved_file, resolved_root, report, check_now, compiled_schema
         )
+    elif rel.startswith(f"{ARCHIVE_DIR}/") and rel.endswith(".md"):
+        validate_archived_node(resolved_file, resolved_root, report)
     link_count = validate_links(resolved_file, resolved_root, report)
     open_conflicts = validate_conflicts(resolved_file, resolved_root, report)
 

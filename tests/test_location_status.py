@@ -208,3 +208,21 @@ def test_write_gate_ci_flags_invalid_wiki_states(
     ok, failures = wg.check_ci(vault_copy)
     assert not ok
     assert any("aurora-gateway" in f and expect in f for f in failures), failures
+
+
+@pytest.mark.parametrize(
+    ("rel", "node_type", "status"),
+    [
+        ("wiki/concepts/single-draft.md", "Concept", "draft"),
+        ("research/single-stable.md", "Concept", "stable"),
+        ("_archive/single-stable.md", "Entity", "stable"),
+    ],
+)
+def test_single_file_validation_applies_location_rules(
+    vault_copy: Path, rel: str, node_type: str, status: str
+) -> None:
+    path = vault_copy / rel
+    path.write_text(_node(node_type, status), encoding="utf-8")
+    code, report, _ = v.validate_single_file(path, vault_copy)
+    assert code == 1
+    assert _location_errors(report, rel), report.errors

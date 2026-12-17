@@ -65,6 +65,31 @@ def _quarantine_rejection(
     return record_path
 
 
+def _check_stage_2_location(
+    root: Path,
+    frontmatter: dict[str, Any],
+    target_rel: str,
+) -> tuple[int | None, list[str]]:
+    """Stage 2 shape check (ADR 0001): type and status must fit the wiki/ target.
+
+    Promotion (target does not exist yet) must be stable; an update to an existing
+    Canonical Node may also set deprecated.
+    """
+    rel = target_rel.lstrip("/")
+    reasons = v.location_errors(rel, frontmatter)
+    target_file, err = v.resolve_bundle_path(root, target_rel)
+    is_promotion = err is not None or target_file is None or not target_file.is_file()
+    status = frontmatter.get("status")
+    if status not in v.STATUSES:
+        reasons.append(f"status must be one of {sorted(v.STATUSES)}; got {status!r}")
+    elif is_promotion and status != "stable" and not any("status" in r for r in reasons):
+        reasons.append(f"Promotion into wiki/ requires status: stable; got {status!r}")
+    if reasons:
+        kind = "Promotion" if is_promotion else "update"
+        return 2, [f"{kind} rejected: {r}" for r in reasons]
+    return None, []
+
+
 def _check_stage_1_and_2_and_3(
     root: Path,
     frontmatter: dict[str, Any],
@@ -230,6 +255,12 @@ def check_candidate(
         q = _quarantine_rejection(root, norm_target, 2, [f"frontmatter parse error: {exc}"], text)
         return False, 2, [f"frontmatter parse error: {exc}"], q
 
+    if norm_target.startswith("/wiki/"):
+        stage, reasons = _check_stage_2_location(root, fm, norm_target)
+        if stage is not None:
+            q = _quarantine_rejection(root, norm_target, stage, reasons, text)
+            return False, stage, reasons, q
+
     stage, reasons, meta = _check_stage_1_and_2_and_3(root, fm, norm_target, claims_path)
     if stage is not None:
         q = _quarantine_rejection(root, norm_target, stage, reasons, text, meta)
@@ -259,6 +290,8 @@ def check_ci(root: Path) -> tuple[bool, list[str]]:
         if fm is None:
             failures.append(f"{rel}: unreadable frontmatter")
             continue
+        for reason in v.location_errors(rel, fm):
+            failures.append(f"{rel} [Stage 2]: {reason}")
         sidecar = v.expected_claim_sidecar(root, path)
         stage, reasons, _ = _check_stage_1_and_2_and_3(
             root,
@@ -279,7 +312,7 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--root", type=Path, default=v.DEFAULT_ROOT)
     parser.add_argument("--ci", action="store_true", help="Audit all committed wiki/ Nodes in CI mode")
     parser.add_argument("--candidate", type=Path, help="Candidate Markdown file proposed for wiki/")
-    parser.add_argument("--target", help="Target bundle-relative /wiki/... path")
+    parser.add_argument("--target", help="Target vault-relative /wiki/... path")
     parser.add_argument("--claims", type=Path, help="Optional .claims/ JSON sidecar for candidate")
     parser.add_argument("--review-json", type=Path, help="Path to 4-eyes review JSON verdict")
     parser.add_argument("--review-verdict", help="Inline 4-eyes review JSON verdict string")

@@ -2,6 +2,24 @@
 
 All notable changes to `engram` will be documented in this file.
 
+## [0.7.0] — Unreleased
+
+### Changed
+
+- **Location decides type and status (on-disk contract change, [ADR 0001](docs/adr/0001-location-defines-canonical-status.md)).** `engram validate` (full and `--file`) now rejects:
+  - in `wiki/`: any type other than `Concept`, `Entity`, `Decision` or `MOC` (a `ResearchNote` is never canonical), and any status other than `stable` or `deprecated`;
+  - in `research/`: any status other than `draft`. Any Node type may be staged there, so drafting a Concept, Entity, Decision or MOC in `research/` before Promotion is valid.
+- **Write Gate Stage 2** checks the same rules before trust and review stages run. A Promotion (new `wiki/` Node) must be `stable`; an update to an existing Canonical Node may be `stable` or `deprecated`. Rejected candidates are quarantined as before. `engram write-gate --ci` reports the same `wiki/` violations.
+- `engram validate --file` now checks Nodes under `_archive/` for `status: archived`, matching the full-Vault check added in 0.6.0.
+- Glossary: new terms **Staging Area**, **Staged Node** and **Deprecation**; **Promotion** now starts from a Staged Node.
+
+### Migration
+
+- Run `engram validate`. For each new error:
+  - `wiki/` Node with `status: draft`: move it to `research/` until it is ready, or set `status: stable` if it already is.
+  - `wiki/` Node of type `ResearchNote`: rewrite it as a Concept, Entity, Decision or MOC, or move it back to `research/`.
+  - `research/` Node with `stable`, `deprecated` or `archived`: set `status: draft`, or promote it into `wiki/` through the Write Gate.
+
 ## [0.6.0] — 2026-12-17
 
 ### Changed
